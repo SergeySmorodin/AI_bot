@@ -43,18 +43,7 @@ GROQ_MODEL=openai/gpt-oss-120b
 chmod 600 /root/mybot/.env
 ```
 
-## 4. Переход со службы systemd (если она ещё есть)
-
-Сначала создайте `.env`, затем:
-
-```bash
-systemctl disable --now debatebot
-cp /root/mybot/bot.db /root/mybot/data/ 2>/dev/null || true
-rm /etc/systemd/system/debatebot.service
-systemctl daemon-reload
-```
-
-## 5. Первый запуск (на своём компьютере)
+## 4. Первый запуск (на своём компьютере)
 
 Распакуйте `banny_project.zip`, откройте терминал в этой папке:
 
@@ -73,7 +62,7 @@ git config --global user.name "Имя"
 git config --global user.email "you@example.com"
 ```
 
-## 6. Обновление бота
+## 5. Обновление бота
 
 Меняйте код на своём компьютере, затем:
 
@@ -85,7 +74,7 @@ git push server main
 
 Сервер сам пересоберёт и перезапустит бота. Правки кода прямо на сервере следующий push затрёт.
 
-## 7. Управление на сервере
+## 6. Управление на сервере
 
 ```bash
 cd /root/mybot
@@ -101,7 +90,7 @@ docker system df                # сколько занимает Docker
 docker builder prune -f         # очистить кэш сборки
 ```
 
-## 8. Команды в Telegram
+## 7. Команды в Telegram
 
 | Команда | Что делает |
 |---|---|
@@ -114,7 +103,7 @@ docker builder prune -f         # очистить кэш сборки
 Позвать бота: «Банни», «Banny», «бот» или ответ (reply) на его сообщение.
 Пример: «Банни, кто едет на дачу завтра?»
 
-## 9. Переписка
+## 8. Переписка
 
 Хранится в `/root/mybot/data/bot.db` до 7 дней, не больше 500 сообщений на чат. Часть отправляется в Groq. Предупредите участников.
 
@@ -127,7 +116,7 @@ cp data/bot.db ~/bot-backup.db
 docker compose start
 ```
 
-## 10. Частые ошибки
+## 9. Частые ошибки
 
 | Ошибка | Что делать |
 |---|---|
