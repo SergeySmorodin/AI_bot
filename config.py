@@ -19,8 +19,9 @@ CLEANUP_INTERVAL = 3600
 STATE_TTL = 86400
 NAME = re.compile(r"\b(бот|банни|banny)\b", re.IGNORECASE)
 REFUSAL = re.compile(
-    r"(i'?m sorry|i apologize|can'?t comply|cannot comply|can'?t help with|"
-    r"i'?m unable|as an ai|извините, я не могу|я не могу выполнить)",
+    r"(i['’]?m sorry|i apologize|i['’]?m not able|can['’]?t comply|cannot comply|"
+    r"can['’]?t help|can['’]?t assist|cannot help|cannot assist|i['’]?m unable|"
+    r"as an ai|sorry,? but|не могу помочь|не могу выполнить|извините)",
     re.IGNORECASE,
 )
 FALLBACK = ("Сам не придумал.", "Давайте без этой темы.", "Хз, ребята, сами разбирайтесь.")
