@@ -62,6 +62,8 @@ git config --global user.name "Имя"
 git config --global user.email "you@example.com"
 ```
 
+Дальше `git push` будет спрашивать пароль — чтобы убрать его, настроьте SSH-ключ (раздел 9).
+
 ## 5. Обновление бота
 
 Меняйте код на своём компьютере, затем:
@@ -116,7 +118,30 @@ cp data/bot.db ~/bot-backup.db
 docker compose start
 ```
 
-## 9. Частые ошибки
+## 9. Вход по SSH-ключу вместо пароля
+
+Выполните один раз на своём компьютере в PowerShell:
+
+```powershell
+ssh-keygen -t ed25519 -C "banny-deploy"
+Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub" | ssh root@45.15.142.182 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+ssh root@45.15.142.182
+```
+
+При создании ключа нажмите Enter на все вопросы (файловая фраза не нужна). Второй шаг ещё раз спросит пароль — это последний раз. Если третий шаг открыл сессию без пароля, `git push server main` тоже пойдёт по ключу.
+
+По желанию отключить вход по паролю на сервере (делайте только после проверки входа по ключу):
+
+```bash
+nano /etc/ssh/sshd_config
+# PasswordAuthentication no
+# PermitRootLogin prohibit-password
+systemctl restart sshd
+```
+
+Не закрывайте текущую SSH-сессию, пока не проверили вход по ключу в новом окне — иначе можно потерять доступ к серверу.
+
+## 10. Частые ошибки
 
 | Ошибка | Что делать |
 |---|---|
