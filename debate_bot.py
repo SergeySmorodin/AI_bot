@@ -373,7 +373,8 @@ HELP = ("Я пиздабол Банни 🐰 Отвечаю, если позва
 dp = Dispatcher()
 last_auto, last_answer = {}, {}
 
-db = sqlite3.connect(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot.db"))
+db = sqlite3.connect(os.environ.get("DB_PATH") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "bot.db"))
 db.executescript("""
 CREATE TABLE IF NOT EXISTS muted (chat_id INTEGER, user_id INTEGER, PRIMARY KEY (chat_id, user_id));
 CREATE TABLE IF NOT EXISTS quiet (chat_id INTEGER PRIMARY KEY);
