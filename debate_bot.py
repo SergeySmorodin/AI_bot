@@ -12,8 +12,8 @@ from aiogram.types import (BotCommand, BotCommandScopeAllGroupChats,
 from openai import AsyncOpenAI
 
 from config import (ANSWER, ANECDOTE, CHANCE, CLEANUP_INTERVAL, COMMANDS, CONTEXT_CHARS,
-                    HELP, JOKE, JOKE_CHANCE, MENU, MODEL, NAME, PAUSE, REPLY_PAUSE,
-                    STATE_TTL, TZ)
+                    FALLBACK, HELP, JOKE, JOKE_CHANCE, MENU, MODEL, NAME, PAUSE,
+                    REFUSAL, REPLY_PAUSE, SMART, SMART_CHANCE, STATE_TTL, TZ)
 from db import Store
 
 dp = Dispatcher()
@@ -70,7 +70,7 @@ async def quiet(message: Message):
 @dp.message(Command("talk"))
 async def talk(message: Message):
     await store.change("DELETE FROM quiet WHERE chat_id=?", message.chat.id)
-    await message.answer("Здарова хуесосы, я вернулся!")
+    await message.answer("Здарова, я вернулся!")
 
 
 @dp.message(F.chat.type == "private")
@@ -110,7 +110,8 @@ async def chatter(message: Message, bot: Bot, ai: AsyncOpenAI):
         context += f"\n\nСейчас {datetime.now(TZ):%d.%m %H:%M}. Обращается {user.first_name}."
     else:
         last_auto[chat_id] = now
-        system = ANECDOTE if random.random() < JOKE_CHANCE else JOKE
+        r = random.random()
+        system = SMART if r < SMART_CHANCE else (ANECDOTE if r < SMART_CHANCE + JOKE_CHANCE else JOKE)
         context = await store.transcript(chat_id, max(500, 1500 - len(system)))
 
     try:
@@ -126,6 +127,12 @@ async def chatter(message: Message, bot: Bot, ai: AsyncOpenAI):
         await store.refund_quota()
         if to_bot:
             await message.reply("Не смог ответить, попробуй чуть позже.")
+        return
+    if REFUSAL.search(text):
+        logging.warning("Модель refused: %s", text[:120])
+        await store.refund_quota()
+        if to_bot:
+            await message.reply(random.choice(FALLBACK))
         return
     if not text or (not to_bot and "SKIP" in text.upper()):
         await store.refund_quota()
